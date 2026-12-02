@@ -17,12 +17,9 @@ const CRM_API_URL = import.meta.env.VITE_CRM_API_URL || 'https://hiracrm.in/api'
 
 interface ShippingConfig {
   productValue: {
-    tier1Max: number;
-    tier2Max: number;
-    tier2Percent: number;
-    tier3Max: number;
-    tier3Percent: number;
-    aboveTier3Percent: number | null;
+    threshold: number;
+    belowOrEqualPercent: number;
+    abovePercent: number;
   };
   weight: {
     tier1MaxKg: number;
@@ -44,12 +41,9 @@ interface ShippingConfig {
 
 const DEFAULT_CONFIG: ShippingConfig = {
   productValue: {
-    tier1Max: 30000,
-    tier2Max: 50000,
-    tier2Percent: 20,
-    tier3Max: 300000,
-    tier3Percent: 15,
-    aboveTier3Percent: null,
+    threshold: 120000,
+    belowOrEqualPercent: 20,
+    abovePercent: 15,
   },
   weight: {
     tier1MaxKg: 50,
@@ -119,20 +113,12 @@ export const ShippingCalculator: React.FC = () => {
       const val = Number(productValue);
       if (isNaN(val) || val <= 0) {
         pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: false, amount: 0, rateLabel: 'Invalid', formula: 'Not calculated', reason: 'Product value must be greater than ₹0.' };
-      } else if (val <= pvCfg.tier1Max) {
-        const amt = roundCurrency(val);
-        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: true, amount: amt, rateLabel: '100% (Same as entered)', formula: `${formatINR(val)} (Up to ${formatINR(pvCfg.tier1Max)}) = ${formatINR(amt)}`, reason: null };
-      } else if (val <= pvCfg.tier2Max) {
-        const amt = roundCurrency((val * pvCfg.tier2Percent) / 100);
-        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: true, amount: amt, rateLabel: `${pvCfg.tier2Percent}%`, formula: `${formatINR(val)} × ${pvCfg.tier2Percent}% = ${formatINR(amt)}`, reason: null };
-      } else if (val <= pvCfg.tier3Max) {
-        const amt = roundCurrency((val * pvCfg.tier3Percent) / 100);
-        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: true, amount: amt, rateLabel: `${pvCfg.tier3Percent}%`, formula: `${formatINR(val)} × ${pvCfg.tier3Percent}% = ${formatINR(amt)}`, reason: null };
-      } else if (pvCfg.aboveTier3Percent !== null && pvCfg.aboveTier3Percent !== undefined) {
-        const amt = roundCurrency((val * pvCfg.aboveTier3Percent) / 100);
-        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: true, amount: amt, rateLabel: `${pvCfg.aboveTier3Percent}%`, formula: `${formatINR(val)} × ${pvCfg.aboveTier3Percent}% = ${formatINR(amt)}`, reason: null };
+      } else if (val <= pvCfg.threshold) {
+        const amt = roundCurrency((val * pvCfg.belowOrEqualPercent) / 100);
+        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: true, amount: amt, rateLabel: `${pvCfg.belowOrEqualPercent}% (Up to ${formatINR(pvCfg.threshold)})`, formula: `${formatINR(val)} × ${pvCfg.belowOrEqualPercent}% = ${formatINR(amt)}`, reason: null };
       } else {
-        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: false, amount: 0, rateLabel: 'Custom Quote', formula: 'Not calculated', reason: `Values above ${formatINR(pvCfg.tier3Max)} require a custom quotation.` };
+        const amt = roundCurrency((val * pvCfg.abovePercent) / 100);
+        pvCalc = { method: 'product_value', title: 'Product Value Calculation', valid: true, amount: amt, rateLabel: `${pvCfg.abovePercent}% (Above ${formatINR(pvCfg.threshold)})`, formula: `${formatINR(val)} × ${pvCfg.abovePercent}% = ${formatINR(amt)}`, reason: null };
       }
     }
 
