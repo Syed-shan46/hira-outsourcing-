@@ -35,6 +35,7 @@ export const Navbar: React.FC = () => {
     { name: 'Home', href: '/' },
     { name: 'Our Services', href: '/services' },
     { name: 'How It Works', href: '/how-it-works' },
+    { name: 'Shipping Calculator', href: '/shipping-calculator' },
     { name: 'Track Order', href: '/tracking' },
     { name: 'Contact', href: '/contact' },
   ];

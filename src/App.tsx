@@ -13,6 +13,7 @@ import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { Terms } from './pages/Terms';
 import CustomerTrackingPage from './pages/CustomerTrackingPage';
 import { GetAQuotePage } from './pages/GetAQuotePage';
+import { ShippingCalculator } from './pages/ShippingCalculator';
 
 // Scroll to top on route change
 function ScrollToTop() {
@@ -30,7 +31,7 @@ function DirectOrderTrackingRoute() {
   const { orderId } = useParams<{ orderId: string }>();
   const staticRoutes = new Set([
     'services', 'how-it-works', 'howitworks', 'how_it_works', 'how-it-work', 'process',
-    'products', 'about', 'contact', 'privacy-policy', 'terms', 'tracking', 'quote', 'get-a-quote'
+    'products', 'about', 'contact', 'privacy-policy', 'terms', 'tracking', 'quote', 'get-a-quote', 'shipping-calculator'
   ]);
 
   if (!orderId || staticRoutes.has(orderId.toLowerCase())) {
@@ -66,6 +67,7 @@ function AppContent() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/quote" element={<GetAQuotePage />} />
           <Route path="/get-a-quote" element={<GetAQuotePage />} />
+          <Route path="/shipping-calculator" element={<ShippingCalculator />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<Terms />} />
 
