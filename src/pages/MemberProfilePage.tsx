@@ -152,8 +152,15 @@ export default function MemberProfilePage() {
   const visibleSkills = showAllRoles ? skills : skills.slice(0, 10);
   const initial = (member.name || 'M').trim().charAt(0).toUpperCase();
   const firstName = (member.name || 'Our Specialist').trim().split(/\s+/)[0];
-  const roleTitle = (member.designation || '').trim() || 'Trading Executive';
-  const departmentName = (member.department || '').trim();
+  const rawDesignation = (member.designation || '').trim();
+  const roleTitle =
+    !rawDesignation || /^sales$/i.test(rawDesignation)
+      ? 'Trading Executive'
+      : rawDesignation;
+  const rawDepartment = (member.department || '').trim();
+  const departmentName = /^sales$/i.test(rawDepartment)
+    ? 'Trading Executive'
+    : rawDepartment;
   const joinedLabel = formatJoinedLabel(member.dateOfJoining, member.joinedAt);
 
   return (
@@ -163,7 +170,7 @@ export default function MemberProfilePage() {
         <div className="flex items-center justify-between px-1">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
             <ShieldCheck size={14} className="text-emerald-600" />
-            Verified HIRA Outsourcing Staff
+            Verified HIRA Team Member
           </div>
           <button
             type="button"
