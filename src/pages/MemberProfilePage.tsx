@@ -26,6 +26,7 @@ interface PublicMember {
   _id: string;
   name: string;
   employeeId?: string;
+  role?: string;
   department?: string;
   designation?: string;
   avatar?: string;
@@ -37,6 +38,38 @@ interface PublicMember {
   dateOfJoining?: string;
   location?: string;
   joinedAt?: string | null;
+}
+
+const ROLE_LABELS: Record<string, string> = {
+  hr: 'Human Resources',
+  manager: 'Manager',
+  admin: 'Administrator',
+  management_coordinator: 'Management Coordinator',
+  logistics_coordinator: 'Logistics Coordinator',
+  logistics_controller: 'Logistics Controller',
+  shipping_coordinator: 'Shipping Coordinator',
+  accounts_finance: 'Accounts & Finance',
+  logistics_warehouse_executive: 'Logistics & Warehouse Executive',
+  lead_assigner: 'Lead Coordinator',
+  employee: 'Trading Executive',
+};
+
+function resolveMemberRoleTitle(member: PublicMember): { roleTitle: string; departmentName: string } {
+  const rawDesignation = (member.designation || '').trim();
+  const rawDepartment = (member.department || '').trim();
+  const mappedDepartment = /^sales$/i.test(rawDepartment) ? 'Trading Executive' : rawDepartment;
+
+  if (rawDesignation && !/^sales$/i.test(rawDesignation)) {
+    return { roleTitle: rawDesignation, departmentName: mappedDepartment };
+  }
+  if (mappedDepartment) {
+    return { roleTitle: mappedDepartment, departmentName: mappedDepartment };
+  }
+  const roleKey = (member.role || '').trim().toLowerCase();
+  return {
+    roleTitle: ROLE_LABELS[roleKey] || 'Trading Executive',
+    departmentName: '',
+  };
 }
 
 function resolveAvatarUrl(avatar?: string): string {
@@ -152,15 +185,7 @@ export default function MemberProfilePage() {
   const visibleSkills = showAllRoles ? skills : skills.slice(0, 10);
   const initial = (member.name || 'M').trim().charAt(0).toUpperCase();
   const firstName = (member.name || 'Our Specialist').trim().split(/\s+/)[0];
-  const rawDesignation = (member.designation || '').trim();
-  const roleTitle =
-    !rawDesignation || /^sales$/i.test(rawDesignation)
-      ? 'Trading Executive'
-      : rawDesignation;
-  const rawDepartment = (member.department || '').trim();
-  const departmentName = /^sales$/i.test(rawDepartment)
-    ? 'Trading Executive'
-    : rawDepartment;
+  const { roleTitle, departmentName } = resolveMemberRoleTitle(member);
   const joinedLabel = formatJoinedLabel(member.dateOfJoining, member.joinedAt);
 
   return (
