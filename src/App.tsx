@@ -12,6 +12,7 @@ import { Contact } from './pages/Contact';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { Terms } from './pages/Terms';
 import CustomerTrackingPage from './pages/CustomerTrackingPage';
+import MemberProfilePage from './pages/MemberProfilePage';
 import { GetAQuotePage } from './pages/GetAQuotePage';
 import { ShippingCalculator } from './pages/ShippingCalculator';
 
@@ -31,7 +32,7 @@ function DirectOrderTrackingRoute() {
   const { orderId } = useParams<{ orderId: string }>();
   const staticRoutes = new Set([
     'services', 'how-it-works', 'howitworks', 'how_it_works', 'how-it-work', 'process',
-    'products', 'about', 'contact', 'privacy-policy', 'terms', 'tracking', 'quote', 'get-a-quote', 'shipping-calculator'
+    'products', 'about', 'contact', 'privacy-policy', 'terms', 'tracking', 'member', 'quote', 'get-a-quote', 'shipping-calculator'
   ]);
 
   if (!orderId || staticRoutes.has(orderId.toLowerCase())) {
@@ -70,6 +71,9 @@ function AppContent() {
           <Route path="/shipping-calculator" element={<ShippingCalculator />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<Terms />} />
+
+          {/* Public Member Profile (QR scan) */}
+          <Route path="/member/:id" element={<MemberProfilePage />} />
 
           {/* Direct Order Tracking Routes */}
           {/* Matches both hiraoutsourcing.com/tracking/HIRA-100087 and hiraoutsourcing.com/HIRA-100087 */}
