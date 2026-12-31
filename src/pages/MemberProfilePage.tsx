@@ -216,7 +216,7 @@ export default function MemberProfilePage() {
           {departmentName && departmentName.toLowerCase() !== roleTitle.toLowerCase() && (
             <div className="mt-1.5 flex items-center justify-center gap-1 text-xs font-medium text-slate-500">
               <Building2 size={12} />
-              <span>{departmentName} Department</span>
+              <span>{departmentName}</span>
             </div>
           )}
 
